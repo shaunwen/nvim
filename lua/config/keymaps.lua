@@ -42,38 +42,7 @@ keymap.set('n', '<C-u>', '<C-u>zz', { noremap = true })
 keymap.set('n', '<C-S-f>', '<cmd>silent !tmux neww ~/.local/bin/tmux-sessionizer<CR>')
 keymap.set('n', 'gX', '<cmd>!chmod +x %<CR>', { silent = true })
 
-local function is_text_file(path)
-  local stat = vim.uv.fs_stat(path)
-  return stat ~= nil and stat.type == 'file' and vim.filetype.match({ filename = path }) ~= nil
-end
-
-local function open_in_neovide(path)
-  if vim.g.neovide then
-    vim.cmd.edit(vim.fn.fnameescape(path))
-  else
-    vim.system({ 'neovide', path }, { detach = true })
-  end
-end
-
-keymap.set('n', 'gx', function()
-  local note_dir = vim.fn.expand('%:p:h')
-  for _, target in ipairs(require('vim.ui')._get_urls()) do
-    local is_url = target:match('^%a[%w+.-]*://') ~= nil
-    if not is_url and not vim.startswith(target, '/') then
-      local from_note = vim.fn.fnamemodify(note_dir .. '/' .. target, ':p')
-      target = vim.uv.fs_stat(from_note) and from_note or vim.fn.fnamemodify(target, ':p')
-    end
-    if not is_url and is_text_file(target) then
-      open_in_neovide(target)
-      goto continue
-    end
-    local _, err = vim.ui.open(target)
-    if err then
-      vim.notify(err, vim.log.levels.ERROR)
-    end
-    ::continue::
-  end
-end, { desc = 'Open link relative to current file' })
+require('config.gx').setup()
 
 local function replace_word()
   local mode = vim.api.nvim_get_mode().mode
