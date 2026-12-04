@@ -1,5 +1,30 @@
 local M = {}
 
+local function split_arguments(text)
+  local args = {}
+  local current_arg = ''
+  local in_quotes = false
+
+  for char in text:gmatch('.') do
+    if char == '"' then
+      in_quotes = not in_quotes
+    elseif char == ' ' and not in_quotes then
+      if current_arg ~= '' then
+        table.insert(args, current_arg)
+        current_arg = ''
+      end
+    else
+      current_arg = current_arg .. char
+    end
+  end
+
+  if current_arg ~= '' then
+    table.insert(args, current_arg)
+  end
+
+  return args
+end
+
 function M.setup()
   local dap = require('dap')
 
@@ -7,40 +32,20 @@ function M.setup()
   -- Rustaceanvim handles its own DAP setup with get_codelldb_adapter()
   -- Do not configure dap.adapters.codelldb here to avoid conflicts
 
-  -- Simple argument prompting for Rust debugging
+  -- Rust debug sessions without arguments ask for them first; cancelling the prompt aborts the run.
   local original_run = dap.run
-  dap.run = function(config)
-    if config.type == 'codelldb' and (not config.args or #config.args == 0) then
-      local args_string = vim.fn.input('Program arguments: ')
-      if args_string ~= '' then
-        local args = {}
-        local current_arg = ''
-        local in_quotes = false
-
-        for i = 1, #args_string do
-          local char = args_string:sub(i, i)
-          if char == '"' then
-            in_quotes = not in_quotes
-          elseif char == ' ' and not in_quotes then
-            if current_arg ~= '' then
-              table.insert(args, current_arg)
-              current_arg = ''
-            end
-          else
-            current_arg = current_arg .. char
-          end
-        end
-
-        if current_arg ~= '' then
-          table.insert(args, current_arg)
-        end
-
-        config.args = args
-      else
-        config.args = {}
-      end
+  dap.run = function(config, opts)
+    if config.type ~= 'codelldb' or (config.args and #config.args > 0) then
+      return original_run(config, opts)
     end
-    original_run(config)
+
+    vim.ui.input({ prompt = 'Program arguments: ' }, function(input)
+      if input == nil then
+        return
+      end
+      config.args = split_arguments(input)
+      original_run(config, opts)
+    end)
   end
 
   dap.adapters.nlua = function(callback, _)
