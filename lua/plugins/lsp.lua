@@ -24,10 +24,6 @@ return {
     },
   },
   {
-    'stevearc/dressing.nvim',
-    event = 'VeryLazy',
-  },
-  {
     'glepnir/lspsaga.nvim',
     event = 'LspAttach',
     config = function()

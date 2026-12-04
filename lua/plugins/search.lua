@@ -5,6 +5,13 @@ return {
     'ibhagwan/fzf-lua',
     dependencies = { 'nvim-tree/nvim-web-devicons', 'folke/snacks.nvim' },
     cmd = 'FzfLua',
+    init = function()
+      -- Loads fzf-lua on the first vim.ui.select call, then hands over to its picker.
+      vim.ui.select = function(...)
+        require('fzf-lua').register_ui_select()
+        return vim.ui.select(...)
+      end
+    end,
     keys = {
       { '<leader>f<', '<cmd>FzfLua resume<cr>', desc = 'Resume last fzf command' },
       { '<leader>fc', '<cmd>FzfLua highlights<cr>', desc = 'Highlights' },
