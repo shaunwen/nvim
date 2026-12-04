@@ -1,10 +1,7 @@
 local M = {}
 
 function M.setup()
-  local status, dap = pcall(require, 'dap')
-  if not status then
-    return
-  end
+  local dap = require('dap')
 
   -- NOTE: CodeLLDB adapter for Rust is configured in rustaceanvim.lua
   -- Rustaceanvim handles its own DAP setup with get_codelldb_adapter()
@@ -57,11 +54,7 @@ function M.setup()
     },
   }
 
-  local ok, dapui = pcall(require, 'dapui')
-  if not ok then
-    return
-  end
-
+  local dapui = require('dapui')
   dapui.setup()
   dap.listeners.before.attach.dapui_config = function()
     dapui.open()
@@ -76,24 +69,18 @@ function M.setup()
     dapui.close()
   end
 
-  local js_debug_paths = {
-    '~/repo/github/vscode-js-debug',
-    vim.fn.stdpath('data') .. '/mason/packages/js-debug-adapter',
-  }
-
-  local debugger_path
-  for _, path in ipairs(js_debug_paths) do
-    if vim.uv.fs_stat(path) then
-      debugger_path = path
-      break
-    end
-  end
-
-  if debugger_path then
-    require('dap-vscode-js').setup({
-      adapters = { 'pwa-node', 'pwa-chrome', 'pwa-msedge', 'node-terminal', 'pwa-extensionHost' },
-      debugger_path = debugger_path,
-    })
+  -- Installed with :MasonInstall js-debug-adapter
+  local js_debug_adapter = vim.fn.stdpath('data') .. '/mason/bin/js-debug-adapter'
+  for _, adapter in ipairs({ 'pwa-node', 'pwa-chrome' }) do
+    dap.adapters[adapter] = {
+      type = 'server',
+      host = 'localhost',
+      port = '${port}',
+      executable = {
+        command = js_debug_adapter,
+        args = { '${port}' },
+      },
+    }
   end
 
   for _, language in ipairs({ 'typescript', 'javascript' }) do

@@ -73,7 +73,6 @@ return {
           'nvim-neotest/nvim-nio',
         },
       },
-      'mxsdev/nvim-dap-vscode-js',
       'jbyuki/one-small-step-for-vimkind',
     },
     config = function()
