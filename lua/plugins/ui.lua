@@ -34,7 +34,8 @@ return {
   },
   {
     'folke/snacks.nvim',
-    event = 'VeryLazy',
+    lazy = false,
+    priority = 1000,
     config = function()
       require('config.plugins.snacks')
     end,

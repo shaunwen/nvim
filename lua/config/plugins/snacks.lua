@@ -34,8 +34,23 @@ table.insert(require('snacks.image.terminal').envs(), 1, {
 })
 
 require('snacks').setup({
+  bigfile = { enabled = true },
   image = {
     enabled = true,
     formats = image_formats,
   },
+  input = { enabled = true },
+  notifier = { enabled = true },
 })
+
+vim.api.nvim_create_autocmd('User', {
+  group = vim.api.nvim_create_augroup('SnacksRenameMiniFiles', { clear = true }),
+  pattern = { 'MiniFilesActionRename', 'MiniFilesActionMove' },
+  callback = function(event)
+    Snacks.rename.on_rename_file(event.data.from, event.data.to)
+  end,
+})
+
+vim.keymap.set('n', '<leader>N', function()
+  Snacks.notifier.show_history()
+end, { desc = 'Notification history' })

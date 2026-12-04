@@ -119,6 +119,21 @@ The intent is:
 - use `fzf-lua` for fast fuzzy workflows already baked into this setup
 - use `mini.files` for directory and file browsing
 
+## Snacks
+
+`snacks.nvim` loads at startup instead of lazily, because its big-file detection has to be
+registered before the first file is read. Enabled modules:
+
+| Module | What it does |
+| --- | --- |
+| `bigfile` | files over 1.5 MB, or with an average line length over 1000, open without treesitter and language servers |
+| `image` | image, video and PDF previews |
+| `input` | floating prompt for `vim.ui.input` |
+| `notifier` | `vim.notify` popups, with the history on `<leader>N` |
+| `rename` | renaming or moving a file in `mini.files` asks the language server to update imports |
+
+After a rename the import edits sit in unsaved buffers, so finish with `:wa`.
+
 ## Core design rules
 
 - Keep `config/keymaps.lua` for editor-level keymaps only.
