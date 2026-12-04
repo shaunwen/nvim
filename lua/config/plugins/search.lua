@@ -80,10 +80,12 @@ function M.fzf_files_by_modified_time_desc()
     local git_root = vim.system({ 'git', 'rev-parse', '--show-toplevel' }, { text = true }):wait()
     if git_root.code == 0 and git_root.stdout and git_root.stdout ~= '' then
       local root = vim.fs.normalize(vim.trim(git_root.stdout))
-      local log = vim.system(
-        { 'git', 'log', '-n', '2000', '--pretty=format:%ct', '--name-only', '-z' },
-        { text = false }
-      ):wait()
+      local log = vim
+        .system(
+          { 'git', 'log', '-n', '2000', '--pretty=format:%ct', '--name-only', '-z' },
+          { text = false }
+        )
+        :wait()
       if log.code == 0 then
         local date
         -- git emits "<ct>\n<name>\0...": split NUL tokens, then the "\n"

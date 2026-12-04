@@ -266,7 +266,8 @@ local function zk_notes_by_status()
         end
         require('fzf-lua').files({
           prompt = selected[1] .. '> ',
-          cmd = 'rg -l --sortr modified -g "*.md" ' .. vim.fn.shellescape('^status: ' .. selected[1] .. '\\s*$'),
+          cmd = 'rg -l --sortr modified -g "*.md" '
+            .. vim.fn.shellescape('^status: ' .. selected[1] .. '\\s*$'),
         })
       end,
     },
@@ -301,5 +302,15 @@ local function zk_promote_status()
   vim.notify('zk: no status field in this note', vim.log.levels.WARN)
 end
 
-vim.keymap.set('n', '<leader>zs', zk_notes_by_status, { noremap = true, silent = true, desc = 'Notes by status' })
-vim.keymap.set('n', '<leader>zu', zk_promote_status, { noremap = true, silent = true, desc = 'Promote note status' })
+vim.keymap.set(
+  'n',
+  '<leader>zs',
+  zk_notes_by_status,
+  { noremap = true, silent = true, desc = 'Notes by status' }
+)
+vim.keymap.set(
+  'n',
+  '<leader>zu',
+  zk_promote_status,
+  { noremap = true, silent = true, desc = 'Promote note status' }
+)

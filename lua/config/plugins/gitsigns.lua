@@ -1,5 +1,7 @@
-local status, gitsigns = pcall(require, "gitsigns")
-if (not status) then return end
+local status, gitsigns = pcall(require, 'gitsigns')
+if not status then
+  return
+end
 
 -- See `:help gitsigns.txt`
 gitsigns.setup {
@@ -22,14 +24,22 @@ gitsigns.setup {
 
     -- Navigation
     map('n', ']c', function()
-      if vim.wo.diff then return ']c' end
-      vim.schedule(function() gs.next_hunk() end)
+      if vim.wo.diff then
+        return ']c'
+      end
+      vim.schedule(function()
+        gs.next_hunk()
+      end)
       return '<Ignore>'
     end, { expr = true, desc = 'Go to Next Hunk' })
 
     map('n', '[c', function()
-      if vim.wo.diff then return '[c' end
-      vim.schedule(function() gs.prev_hunk() end)
+      if vim.wo.diff then
+        return '[c'
+      end
+      vim.schedule(function()
+        gs.prev_hunk()
+      end)
       return '<Ignore>'
     end, { expr = true, desc = 'Go to Previous Hunk' })
 
@@ -40,13 +50,17 @@ gitsigns.setup {
     map('n', '<leader>hu', gs.undo_stage_hunk)
     map('n', '<leader>hR', gs.reset_buffer)
     map('n', '<leader>hp', gs.preview_hunk, { desc = '[H]unk [P]review' })
-    map('n', '<leader>hb', function() gs.blame_line { full = true } end)
+    map('n', '<leader>hb', function()
+      gs.blame_line { full = true }
+    end)
     map('n', '<leader>tb', gs.toggle_current_line_blame)
     map('n', '<leader>hd', gs.diffthis)
-    map('n', '<leader>hD', function() gs.diffthis('~') end)
+    map('n', '<leader>hD', function()
+      gs.diffthis('~')
+    end)
     map('n', '<leader>td', gs.toggle_deleted)
 
     -- Text object
     map({ 'o', 'x' }, 'ih', ':<C-U>Gitsigns select_hunk<CR>')
-  end
+  end,
 }
