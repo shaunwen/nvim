@@ -1,8 +1,7 @@
 require('conform').setup({
   formatters_by_ft = {
     lua = { 'stylua' },
-    -- Conform will run multiple formatters sequentially
-    python = { 'black' },
+    python = { 'ruff_format', 'black', stop_after_first = true },
     -- You can customize some of the format options for the filetype (:help conform.format)
     rust = { 'rustfmt', lsp_format = 'fallback' },
     -- Conform will run the first available formatter
