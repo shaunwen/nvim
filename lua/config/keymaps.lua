@@ -46,38 +46,25 @@ require('config.gx').setup()
 
 local function replace_word()
   local mode = vim.api.nvim_get_mode().mode
+  local pattern
 
   if mode == 'v' or mode == 'V' then
     vim.cmd('normal! "zy')
-    local selected_text = vim.fn.getreg('z')
-    local new_text = vim.fn.input('Replace with: ')
-
-    vim.cmd(
-      ':s/' .. vim.fn.escape(selected_text, '/') .. '/' .. vim.fn.escape(new_text, '/') .. '/gcI'
-    )
-    vim.cmd(
-      ':.,$s/' .. vim.fn.escape(selected_text, '/') .. '/' .. vim.fn.escape(new_text, '/') .. '/gcI'
-    )
-    vim.cmd(
-      ':1,.-1s/'
-        .. vim.fn.escape(selected_text, '/')
-        .. '/'
-        .. vim.fn.escape(new_text, '/')
-        .. '/gcI'
-    )
-    return
+    local selected_text = vim.fn.escape(vim.fn.getreg('z'), [[/\]]):gsub('\n', [[\n]])
+    pattern = [[\V]] .. selected_text
+  else
+    pattern = [[\V\<]] .. vim.fn.escape(vim.fn.expand('<cword>'), [[/\]]) .. [[\>]]
   end
 
-  local word = vim.fn.expand('<cword>')
-  local new_text = vim.fn.input('Replace with: ')
+  local replacement = vim.fn.escape(vim.fn.input('Replace with: '), [[/\&~]])
+  local substitute = ('s/%s/%s/gcIe'):format(pattern, replacement)
+  local cursor_line = vim.fn.line('.')
 
-  vim.cmd(':s/\\<' .. vim.fn.escape(word, '/') .. '\\>/' .. vim.fn.escape(new_text, '/') .. '/gcI')
-  vim.cmd(
-    ':.,$s/\\<' .. vim.fn.escape(word, '/') .. '\\>/' .. vim.fn.escape(new_text, '/') .. '/gcI'
-  )
-  vim.cmd(
-    ':1,.-1s/\\<' .. vim.fn.escape(word, '/') .. '\\>/' .. vim.fn.escape(new_text, '/') .. '/gcI'
-  )
+  -- From the cursor to the end first, then wrap around to the lines above it.
+  vim.cmd(cursor_line .. ',$' .. substitute)
+  if cursor_line > 1 then
+    vim.cmd('1,' .. (cursor_line - 1) .. substitute)
+  end
 end
 
 vim.keymap.set({ 'n', 'v' }, 'gs', replace_word, { noremap = true, silent = true })
