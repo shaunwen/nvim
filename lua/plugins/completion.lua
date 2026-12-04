@@ -1,11 +1,5 @@
 return {
   {
-    'onsails/lspkind-nvim',
-    config = function()
-      require('config.plugins.lspkind')
-    end,
-  },
-  {
     'L3MON4D3/LuaSnip',
     event = 'InsertEnter',
     dependencies = {
@@ -22,7 +16,6 @@ return {
     dependencies = {
       'L3MON4D3/LuaSnip',
       'rafamadriz/friendly-snippets',
-      'onsails/lspkind-nvim',
       'nvim-tree/nvim-web-devicons',
     },
     config = function()
