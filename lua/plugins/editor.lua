@@ -26,7 +26,7 @@ return {
     event = { 'BufReadPre', 'BufNewFile' },
   },
   {
-    'echasnovski/mini.files',
+    'nvim-mini/mini.files',
     version = '*',
     keys = {
       { '<leader>e', open_current_file, desc = 'Open Mini Files at current file' },

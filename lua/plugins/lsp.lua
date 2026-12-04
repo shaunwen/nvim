@@ -3,9 +3,9 @@ return {
     'neovim/nvim-lspconfig',
     event = { 'BufReadPre', 'BufNewFile' },
     dependencies = {
-      { 'williamboman/mason.nvim', config = true },
-      'williamboman/mason-lspconfig.nvim',
-      { 'j-hui/fidget.nvim', tag = 'legacy', opts = {} },
+      { 'mason-org/mason.nvim', config = true },
+      'mason-org/mason-lspconfig.nvim',
+      { 'j-hui/fidget.nvim', opts = {} },
     },
     config = function()
       require('config.plugins.mason-lspconfig')
@@ -24,7 +24,7 @@ return {
     },
   },
   {
-    'glepnir/lspsaga.nvim',
+    'nvimdev/lspsaga.nvim',
     event = 'LspAttach',
     config = function()
       require('config.plugins.lspsaga')

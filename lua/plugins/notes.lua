@@ -47,7 +47,7 @@ return {
     end,
   },
   {
-    'mickael-menu/zk-nvim',
+    'zk-org/zk-nvim',
     ft = { 'markdown' },
     cmd = { 'ZkNew', 'ZkNotes', 'ZkTags', 'ZkInsertLink', 'ZkMatch', 'ZkBacklinks', 'ZkLinks' },
     -- Note creation and search must work from any buffer, but the keymaps are
