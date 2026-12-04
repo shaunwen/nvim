@@ -70,6 +70,11 @@ return {
       { '<leader>zF', desc = 'Search notes (filtered)' },
       { '<leader>zs', desc = 'Notes by status' },
       { '<leader>zu', desc = 'Promote note status' },
+      { '<leader>zp', desc = 'Search projects' },
+      { '<leader>za', desc = 'Search areas' },
+      { '<leader>zr', desc = 'Search resources' },
+      { '<leader>zx', desc = 'Search archives' },
+      { '<leader>zk', desc = 'Search zk tags' },
     },
     config = function()
       require('config.plugins.zk')

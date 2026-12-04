@@ -66,7 +66,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 local opts = { noremap = true }
 
-zk_new_with_prompt = function(prompt, zk_opts)
+local function zk_new_with_prompt(prompt, zk_opts)
   local title = vim.fn.input(prompt)
   if title == '' then
     return
@@ -147,47 +147,32 @@ vim.keymap.set('n', '<leader>zw', function()
   zk_new_from_picker('Work log type> ', work_log_templates)
 end, { noremap = true, silent = true, desc = 'New work log (pick type)' })
 -- Problem/solution — distilled after solving a real problem
-vim.api.nvim_set_keymap(
-  'n',
-  '<leader>zP',
-  "<Cmd>lua zk_new_with_prompt('Problem: ', { dir = 'work', template = 'problem_solution.md' })<CR>",
-  opts
-)
+vim.keymap.set('n', '<leader>zP', function()
+  zk_new_with_prompt('Problem: ', { dir = 'work', template = 'problem_solution.md' })
+end, { desc = 'New problem/solution note' })
 -- Evergreen — generalized reusable principle
-vim.api.nvim_set_keymap(
-  'n',
-  '<leader>ze',
-  "<Cmd>lua zk_new_with_prompt('Evergreen: ', { dir = 'zettelkasten', group = 'evergreen', template = 'evergreen.md' })<CR>",
-  opts
-)
+vim.keymap.set('n', '<leader>ze', function()
+  zk_new_with_prompt(
+    'Evergreen: ',
+    { dir = 'zettelkasten', group = 'evergreen', template = 'evergreen.md' }
+  )
+end, { desc = 'New evergreen note' })
 -- Design note — architecture decisions and tradeoffs
-vim.api.nvim_set_keymap(
-  'n',
-  '<leader>zD',
-  "<Cmd>lua zk_new_with_prompt('Design: ', { dir = 'design', template = 'design_note.md' })<CR>",
-  opts
-)
+vim.keymap.set('n', '<leader>zD', function()
+  zk_new_with_prompt('Design: ', { dir = 'design', template = 'design_note.md' })
+end, { desc = 'New design note' })
 -- Weekly review
-vim.api.nvim_set_keymap(
-  'n',
-  '<leader>zR',
-  "<Cmd>lua zk_new_with_prompt('Review: ', { dir = 'reviews', template = 'weekly_review.md' })<CR>",
-  opts
-)
+vim.keymap.set('n', '<leader>zR', function()
+  zk_new_with_prompt('Review: ', { dir = 'reviews', template = 'weekly_review.md' })
+end, { desc = 'New weekly review' })
 -- Question note — explicit question to drive investigation
-vim.api.nvim_set_keymap(
-  'n',
-  '<leader>zq',
-  "<Cmd>lua zk_new_with_prompt('Question: ', { dir = 'questions', template = 'question_note.md' })<CR>",
-  opts
-)
+vim.keymap.set('n', '<leader>zq', function()
+  zk_new_with_prompt('Question: ', { dir = 'questions', template = 'question_note.md' })
+end, { desc = 'New question note' })
 -- Map of Content — hub note linking a topic cluster
-vim.api.nvim_set_keymap(
-  'n',
-  '<leader>zm',
-  "<Cmd>lua zk_new_with_prompt('MOC: ', { dir = 'zettelkasten', template = 'moc.md' })<CR>",
-  opts
-)
+vim.keymap.set('n', '<leader>zm', function()
+  zk_new_with_prompt('MOC: ', { dir = 'zettelkasten', template = 'moc.md' })
+end, { desc = 'New MOC' })
 
 -- =============================================
 -- Navigation & search
@@ -314,3 +299,93 @@ vim.keymap.set(
   zk_promote_status,
   { noremap = true, silent = true, desc = 'Promote note status' }
 )
+
+-- =============================================
+-- PARA tag search
+-- =============================================
+local function search_zk_tag(tag_prefix)
+  local fzf = require('fzf-lua')
+  local result = vim.system({ 'zk', 'list', '--format', 'json' }, { text = true }):wait()
+  if result.code ~= 0 then
+    vim.notify('zk search failed: ' .. (result.stderr or 'unknown error'), vim.log.levels.ERROR)
+    return
+  end
+
+  local ok, notes = pcall(vim.json.decode, result.stdout)
+  if not ok or type(notes) ~= 'table' then
+    vim.notify('zk search failed: invalid JSON output', vim.log.levels.ERROR)
+    return
+  end
+
+  local matches = {}
+  local match_tags_by_path = {}
+  for _, note in ipairs(notes) do
+    for _, tag in ipairs(note.tags or {}) do
+      if string.find(tag, tag_prefix, 1, true) then
+        local path = note.absPath or note.path
+        table.insert(matches, path)
+        match_tags_by_path[path] = tag
+        break
+      end
+    end
+  end
+
+  if vim.tbl_isempty(matches) then
+    vim.notify('No notes found for tag fragment: ' .. tag_prefix, vim.log.levels.INFO)
+    return
+  end
+
+  fzf.fzf_exec(matches, {
+    actions = {
+      ['default'] = function(selected, opts)
+        if not selected or #selected == 0 then
+          return
+        end
+
+        fzf.actions.file_edit(selected, opts)
+
+        local selected_path = selected[#selected]
+        local tag = match_tags_by_path[selected_path]
+        if not tag then
+          return
+        end
+
+        vim.schedule(function()
+          vim.fn.cursor(1, 1)
+          vim.fn.search([[\V]] .. vim.fn.escape(tag, [[\]]), 'cW')
+        end)
+      end,
+      ['ctrl-q'] = {
+        fn = fzf.actions.file_sel_to_qf,
+        prefix = 'select-all',
+      },
+    },
+    previewer = 'builtin',
+    fzf_opts = {
+      ['--multi'] = true,
+    },
+    winopts = { title = ' ZK PARA tag search: ' .. tag_prefix },
+  })
+end
+
+local function prompt_search_zk_tag()
+  local tag_fragment = vim.fn.input('Tag fragment: ')
+  if tag_fragment == '' then
+    return
+  end
+  search_zk_tag(tag_fragment)
+end
+
+vim.keymap.set('n', '<leader>zp', function()
+  search_zk_tag('p/')
+end, { desc = 'Search projects' })
+vim.keymap.set('n', '<leader>za', function()
+  search_zk_tag('a/')
+end, { desc = 'Search areas' })
+vim.keymap.set('n', '<leader>zr', function()
+  search_zk_tag('r/')
+end, { desc = 'Search resources' })
+vim.keymap.set('n', '<leader>zx', function()
+  search_zk_tag('x/')
+end, { desc = 'Search archives' })
+vim.keymap.set('n', '<leader>zk', prompt_search_zk_tag, { desc = 'Search zk tags' })
