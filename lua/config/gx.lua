@@ -37,6 +37,10 @@ local function is_text_file(path)
   return vim.filetype.match({ filename = path }) ~= nil or has_no_nul_bytes(path)
 end
 
+local function is_web_page(path)
+  return vim.tbl_contains({ 'html', 'htm' }, vim.fn.fnamemodify(path, ':e'):lower())
+end
+
 local function open_text_file(path)
   if M.get_target() == 'neovide' and not vim.g.neovide then
     vim.system({ 'neovide', path }, { detach = true })
@@ -56,7 +60,7 @@ end
 function M.open()
   for _, raw in ipairs(require('vim.ui')._get_urls()) do
     local target = resolve(raw)
-    if M.get_target() ~= 'default' and is_text_file(target) then
+    if M.get_target() ~= 'default' and is_text_file(target) and not is_web_page(target) then
       open_text_file(target)
     else
       local _, err = vim.ui.open(target)
