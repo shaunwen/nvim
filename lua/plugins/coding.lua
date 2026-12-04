@@ -127,10 +127,12 @@ return {
     ft = { 'sql', 'mysql', 'plsql' },
     cmd = { 'DB', 'DBUI', 'DBUIToggle', 'DBUIAddConnection', 'DBUIFindBuffer', 'DBUIRenameBuffer' },
     dependencies = {
-      'nvim-lua/plenary.nvim',
       'kristijanhusak/vim-dadbod-ui',
       'kristijanhusak/vim-dadbod-completion',
     },
+    init = function()
+      require('config.plugins.dadbod').init()
+    end,
     config = function()
       require('config.plugins.dadbod').setup()
     end,

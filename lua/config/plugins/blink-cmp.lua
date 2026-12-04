@@ -63,6 +63,11 @@ require('blink.cmp').setup({
   },
   sources = {
     default = { 'lazydev', 'lsp', 'snippets', 'buffer', 'path' },
+    per_filetype = {
+      sql = { inherit_defaults = true, 'dadbod' },
+      mysql = { inherit_defaults = true, 'dadbod' },
+      plsql = { inherit_defaults = true, 'dadbod' },
+    },
     providers = {
       snippets = {
         opts = {
@@ -102,6 +107,10 @@ require('blink.cmp').setup({
         name = 'LazyDev',
         module = 'lazydev.integrations.blink',
         score_offset = 100,
+      },
+      dadbod = {
+        name = 'Dadbod',
+        module = 'vim_dadbod_completion.blink',
       },
     },
   },
