@@ -1,9 +1,5 @@
-local ts_ok, treesitter = pcall(require, 'nvim-treesitter')
-if not ts_ok then
-  return
-end
-
-local textobjects_ok, textobjects = pcall(require, 'nvim-treesitter-textobjects')
+local treesitter = require('nvim-treesitter')
+local textobjects = require('nvim-treesitter-textobjects')
 
 local parsers = {
   'c',
@@ -172,10 +168,6 @@ vim.api.nvim_create_autocmd('FileType', {
     end
   end,
 })
-
-if not textobjects_ok then
-  return
-end
 
 textobjects.setup({
   select = {

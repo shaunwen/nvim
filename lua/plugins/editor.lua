@@ -31,9 +31,7 @@ return {
     keys = {
       { '<leader>e', open_current_file, desc = 'Open Mini Files at current file' },
     },
-    config = function()
-      require('config.plugins.mini')
-    end,
+    opts = {},
   },
   { 'tpope/vim-abolish', lazy = false },
 }

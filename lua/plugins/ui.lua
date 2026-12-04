@@ -10,9 +10,7 @@ return {
   },
   {
     'nvim-tree/nvim-web-devicons',
-    config = function()
-      require('config.plugins.devicons')
-    end,
+    opts = { default = true },
   },
   {
     'nvim-lualine/lualine.nvim',

@@ -6,23 +6,6 @@ function M.existing_dirs(paths)
   end, paths)
 end
 
-function M.fzf_blines()
-  require('fzf-lua').blines({
-    winopts = {
-      height = 0.6,
-      width = 0.5,
-      preview = { vertical = 'up:70%' },
-      treesitter = {
-        enabled = false,
-        fzf_colors = { ['fg'] = { 'fg', 'CursorLine' }, ['bg'] = { 'bg', 'Normal' } },
-      },
-    },
-    fzf_opts = {
-      ['--layout'] = 'reverse',
-    },
-  })
-end
-
 function M.fzf_files_by_modified_time_desc()
   local fzf = require('fzf-lua')
   local config = require('fzf-lua.config')

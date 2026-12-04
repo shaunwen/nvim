@@ -1,7 +1,4 @@
-local status, lualine = pcall(require, 'lualine')
-if not status then
-  return
-end
+local lualine = require('lualine')
 
 local function current_project_path()
   return vim.fn.fnamemodify(vim.fn.getcwd(), ':~')

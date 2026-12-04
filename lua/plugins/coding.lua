@@ -2,16 +2,14 @@ return {
   {
     'windwp/nvim-autopairs',
     event = 'InsertEnter',
-    config = function()
-      require('config.plugins.autopairs')
-    end,
+    opts = {
+      disable_filetype = { 'TelescopePrompt', 'vim' },
+    },
   },
   {
     'windwp/nvim-ts-autotag',
     event = 'InsertEnter',
-    config = function()
-      require('config.plugins.ts-autotag')
-    end,
+    opts = {},
   },
   {
     'nvim-treesitter/nvim-treesitter',
