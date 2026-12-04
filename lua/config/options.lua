@@ -51,6 +51,10 @@ end
 
 vim.opt.wildignore:append({ '*/node_modules/*' })
 
+vim.diagnostic.config({
+  virtual_lines = { current_line = true },
+})
+
 vim.filetype.add({
   filename = {
     ['go.work'] = 'gowork',
