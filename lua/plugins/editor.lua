@@ -9,7 +9,18 @@ end
 
 return {
   { 'tpope/vim-surround', lazy = false },
-  { 'terryma/vim-multiple-cursors', lazy = false },
+  {
+    'mg979/vim-visual-multi',
+    branch = 'master',
+    lazy = false,
+    init = function()
+      -- Shift-Left/Right stay on window resizing (config/keymaps.lua).
+      vim.g.VM_maps = {
+        ['Select h'] = '',
+        ['Select l'] = '',
+      }
+    end,
+  },
   {
     'tpope/vim-sleuth',
     event = { 'BufReadPre', 'BufNewFile' },
