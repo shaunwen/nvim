@@ -21,19 +21,18 @@ Personal Neovim setup built around `lazy.nvim` with plugin specs grouped by doma
 |   |   |-- lazy.lua
 |   |   |-- options.lua
 |   |   `-- plugins
-|   |-- plugins
-|   |   |-- coding.lua
-|   |   |-- completion.lua
-|   |   |-- debug.lua
-|   |   |-- editor.lua
-|   |   |-- git.lua
-|   |   |-- lsp.lua
-|   |   |-- notes.lua
-|   |   |-- search.lua
-|   |   |-- terminal.lua
-|   |   |-- ui.lua
-|   |   `-- lang
-|   `-- autosave.lua
+|   `-- plugins
+|       |-- coding.lua
+|       |-- completion.lua
+|       |-- debug.lua
+|       |-- editor.lua
+|       |-- git.lua
+|       |-- lsp.lua
+|       |-- notes.lua
+|       |-- search.lua
+|       |-- terminal.lua
+|       |-- ui.lua
+|       `-- lang
 `-- snippets
     |-- all.lua
     |-- go.lua
@@ -72,15 +71,18 @@ Each spec is responsible for:
 Grouped files currently include:
 
 - `ui.lua`: colorscheme, statusline, indent guides, icons, UI helpers
-- `search.lua`: Telescope, `fzf-lua`, Harpoon, Flash, project switching
+- `search.lua`: Telescope, `fzf-lua`, bookmarks, Flash, project switching
 - `lsp.lua`: LSP, Mason, LazyDev, Lspsaga
-- `completion.lua`: Blink, LuaSnip, Lspkind
-- `coding.lua`: Treesitter, Comment, Autopairs, Refactoring, Conform, Dadbod
+- `completion.lua`: Blink, LuaSnip
+- `coding.lua`: Treesitter, Autopairs, Refactoring, Conform, Dadbod
 - `debug.lua`: `nvim-dap` and related debug UI
 - `terminal.lua`: Toggleterm
 - `notes.lua`: markdown, zk, markmap, note-related helpers
 - `git.lua`: Fugitive, Gitsigns, related Git tooling
 - `lang/rust.lua`: Rust-specific setup
+
+`lazy.nvim` does not import subfolders on its own, so `lua/config/lazy.lua` imports
+`plugins.lang` next to `plugins`. A new subfolder needs its own import line.
 
 ### `lua/config/plugins/*.lua`
 
@@ -88,6 +90,22 @@ These files contain plugin setup logic only.
 
 They should not be loaded directly from `init.lua`.
 They are loaded by the owning plugin spec when the plugin itself is loaded.
+
+## Language servers and debug adapters
+
+Server settings live in `lua/config/plugins/mason-lspconfig.lua` and use the built-in
+`vim.lsp.config()`. `mason-lspconfig` enables every server installed through Mason, so
+adding a server is `:MasonInstall <name>` plus an optional `vim.lsp.config('<name>', {...})`
+block. Buffer keymaps that need a language server are set in the `LspAttach` autocommand in
+the same file.
+
+Rust is handled by `rustaceanvim`, which starts the `rust-analyzer` found on `PATH`.
+
+JavaScript and TypeScript debugging needs the adapter from Mason:
+
+```vim
+:MasonInstall js-debug-adapter
+```
 
 ## Current navigation model
 
@@ -141,7 +159,7 @@ never register.
 
 | Key | Action |
 | --- | --- |
-| `<Tab>` | expand snippet, or jump to next placeholder |
+| `<Tab>` | expand snippet, jump to next placeholder, or insert a tab |
 | `<S-Tab>` | jump to previous placeholder |
 | `<C-l>` | cycle the current choice node |
 | `<Leader><CR>` | `:LuaSnipEdit` - open a snippet file |
@@ -256,4 +274,3 @@ Prefer adding it to the plugin spec using `keys = { ... }` so the keymap also ac
 
 - Local snippets live under `snippets/`; see [Snippets](#snippets).
 - `lazy-lock.json` tracks plugin versions managed by `lazy.nvim`.
-- `lua/autosave.lua` exists outside the grouped plugin layout and can be folded into the plugin structure later if needed.
