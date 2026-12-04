@@ -36,14 +36,15 @@ return {
   {
     'ThePrimeagen/refactoring.nvim',
     dependencies = {
-      'nvim-lua/plenary.nvim',
+      'lewis6991/async.nvim',
       'nvim-treesitter/nvim-treesitter',
     },
+    -- Each refactor is an operator: in normal mode it waits for a motion or text object.
     keys = {
       {
         '<leader>re',
         function()
-          return require('refactoring').refactor('Extract Function')
+          return require('refactoring').extract_func()
         end,
         expr = true,
         mode = { 'n', 'x' },
@@ -52,7 +53,7 @@ return {
       {
         '<leader>rf',
         function()
-          return require('refactoring').refactor('Extract Function To File')
+          return require('refactoring').extract_func_to_file()
         end,
         expr = true,
         mode = { 'n', 'x' },
@@ -61,7 +62,7 @@ return {
       {
         '<leader>rv',
         function()
-          return require('refactoring').refactor('Extract Variable')
+          return require('refactoring').extract_var()
         end,
         expr = true,
         mode = { 'n', 'x' },
@@ -70,7 +71,7 @@ return {
       {
         '<leader>rI',
         function()
-          return require('refactoring').refactor('Inline Function')
+          return require('refactoring').inline_func()
         end,
         expr = true,
         mode = { 'n', 'x' },
@@ -79,46 +80,29 @@ return {
       {
         '<leader>ri',
         function()
-          return require('refactoring').refactor('Inline Variable')
+          return require('refactoring').inline_var()
         end,
         expr = true,
         mode = { 'n', 'x' },
         desc = 'Inline variable',
       },
       {
-        '<leader>rbb',
-        function()
-          return require('refactoring').refactor('Extract Block')
-        end,
-        expr = true,
-        mode = { 'n', 'x' },
-        desc = 'Extract block',
-      },
-      {
-        '<leader>rbf',
-        function()
-          return require('refactoring').refactor('Extract Block To File')
-        end,
-        expr = true,
-        mode = { 'n', 'x' },
-        desc = 'Extract block to file',
-      },
-      {
         '<Leader>rp',
-        ":lua require('refactoring').debug.printf({ below = true })<CR>",
-        mode = { 'n', 'x' },
-        desc = 'Debug printf',
+        function()
+          return require('refactoring.debug').print_loc({ output_location = 'below' })
+        end,
+        expr = true,
+        desc = 'Debug print location',
       },
       {
         '<Leader>rc',
-        ":lua require('refactoring').debug.cleanup({})<CR>",
-        mode = 'n',
-        desc = 'Debug cleanup',
+        function()
+          require('refactoring.debug').cleanup({ restore_view = true })
+          vim.cmd.normal({ 'ggg@G', bang = true })
+        end,
+        desc = 'Debug cleanup (whole buffer)',
       },
     },
-    config = function()
-      require('config.plugins.refactoring')
-    end,
   },
   {
     'stevearc/conform.nvim',
