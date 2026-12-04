@@ -1,10 +1,5 @@
-vim.g.syntax_on = true
-
 -- Sync clipboard between OS and Neovim.
 vim.o.clipboard = 'unnamedplus'
-
-vim.scriptencoding = 'utf-8'
-vim.opt.encoding = 'utf-8'
 
 vim.opt.termguicolors = true
 vim.o.guifont = 'JetBrainsMono Nerd Font:h16'
@@ -17,8 +12,6 @@ vim.opt.hlsearch = false
 
 vim.opt.swapfile = false
 vim.opt.backup = false
-vim.opt.cmdheight = 1
-vim.opt.laststatus = 2
 vim.opt.scrolloff = 10
 vim.opt.backupskip = { '/tmp/*', '/private/tmp/*' }
 vim.opt.inccommand = 'split'
@@ -56,7 +49,6 @@ function _G.custom_foldtext()
   return ('%s%s [%d %s]'):format((' '):rep(#heading_prefix), line, folded_lines, suffix)
 end
 
-vim.opt.path:append({ '**' })
 vim.opt.wildignore:append({ '*/node_modules/*' })
 
 vim.filetype.add({
