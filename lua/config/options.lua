@@ -31,7 +31,7 @@ vim.o.timeoutlen = 300
 
 vim.o.completeopt = 'menuone,noselect,noinsert'
 
--- Treesitter folding — set early so folds stay open when treesitter loads later
+-- Treesitter folding - set early so folds stay open when treesitter loads later
 vim.opt.foldmethod = 'expr'
 vim.opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
 vim.opt.foldtext = 'v:lua.custom_foldtext()'

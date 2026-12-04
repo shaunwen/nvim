@@ -56,15 +56,22 @@ local function replace_word()
     pattern = [[\V\<]] .. vim.fn.escape(vim.fn.expand('<cword>'), [[/\]]) .. [[\>]]
   end
 
-  local replacement = vim.fn.escape(vim.fn.input('Replace with: '), [[/\&~]])
-  local substitute = ('s/%s/%s/gcIe'):format(pattern, replacement)
   local cursor_line = vim.fn.line('.')
 
-  -- From the cursor to the end first, then wrap around to the lines above it.
-  vim.cmd(cursor_line .. ',$' .. substitute)
-  if cursor_line > 1 then
-    vim.cmd('1,' .. (cursor_line - 1) .. substitute)
-  end
+  vim.ui.input({ prompt = 'Replace with: ' }, function(input)
+    if input == nil then
+      return
+    end
+
+    local replacement = vim.fn.escape(input, [[/\&~]])
+    local substitute = ('s/%s/%s/gcIe'):format(pattern, replacement)
+
+    -- From the cursor to the end first, then wrap around to the lines above it.
+    vim.cmd(cursor_line .. ',$' .. substitute)
+    if cursor_line > 1 then
+      vim.cmd('1,' .. (cursor_line - 1) .. substitute)
+    end
+  end)
 end
 
 vim.keymap.set({ 'n', 'v' }, 'gs', replace_word, { noremap = true, silent = true })

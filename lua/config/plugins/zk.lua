@@ -67,13 +67,14 @@ vim.api.nvim_create_autocmd('LspAttach', {
 local opts = { noremap = true }
 
 local function zk_new_with_prompt(prompt, zk_opts)
-  local title = vim.fn.input(prompt)
-  if title == '' then
-    return
-  end
+  vim.ui.input({ prompt = prompt }, function(title)
+    if not title or title == '' then
+      return
+    end
 
-  local payload = vim.tbl_extend('force', { title = title }, zk_opts or {})
-  require('zk.commands').get('ZkNew')(payload)
+    local payload = vim.tbl_extend('force', { title = title }, zk_opts or {})
+    require('zk.commands').get('ZkNew')(payload)
+  end)
 end
 
 -- =============================================
@@ -146,18 +147,18 @@ local work_log_templates = {
 vim.keymap.set('n', '<leader>zw', function()
   zk_new_from_picker('Work log type> ', work_log_templates)
 end, { noremap = true, silent = true, desc = 'New work log (pick type)' })
--- Problem/solution — distilled after solving a real problem
+-- Problem/solution - distilled after solving a real problem
 vim.keymap.set('n', '<leader>zP', function()
   zk_new_with_prompt('Problem: ', { dir = 'work', template = 'problem_solution.md' })
 end, { desc = 'New problem/solution note' })
--- Evergreen — generalized reusable principle
+-- Evergreen - generalized reusable principle
 vim.keymap.set('n', '<leader>ze', function()
   zk_new_with_prompt(
     'Evergreen: ',
     { dir = 'zettelkasten', group = 'evergreen', template = 'evergreen.md' }
   )
 end, { desc = 'New evergreen note' })
--- Design note — architecture decisions and tradeoffs
+-- Design note - architecture decisions and tradeoffs
 vim.keymap.set('n', '<leader>zD', function()
   zk_new_with_prompt('Design: ', { dir = 'design', template = 'design_note.md' })
 end, { desc = 'New design note' })
@@ -165,11 +166,11 @@ end, { desc = 'New design note' })
 vim.keymap.set('n', '<leader>zR', function()
   zk_new_with_prompt('Review: ', { dir = 'reviews', template = 'weekly_review.md' })
 end, { desc = 'New weekly review' })
--- Question note — explicit question to drive investigation
+-- Question note - explicit question to drive investigation
 vim.keymap.set('n', '<leader>zq', function()
   zk_new_with_prompt('Question: ', { dir = 'questions', template = 'question_note.md' })
 end, { desc = 'New question note' })
--- Map of Content — hub note linking a topic cluster
+-- Map of Content - hub note linking a topic cluster
 vim.keymap.set('n', '<leader>zm', function()
   zk_new_with_prompt('MOC: ', { dir = 'zettelkasten', template = 'moc.md' })
 end, { desc = 'New MOC' })
@@ -177,7 +178,7 @@ end, { desc = 'New MOC' })
 -- =============================================
 -- Navigation & search
 -- =============================================
--- Outline — navigate markdown headings
+-- Outline - navigate markdown headings
 vim.api.nvim_set_keymap('n', '<leader>zO', '<Cmd>FzfLua blines query=^#<CR>', opts)
 -- Open notes
 vim.api.nvim_set_keymap('n', '<leader>zo', "<Cmd>ZkNotes { sort = { 'modified' } }<CR>", opts)
@@ -186,20 +187,17 @@ vim.api.nvim_set_keymap('n', '<leader>zt', '<Cmd>ZkTags<CR>', opts)
 -- Insert wiki-link to an existing note
 vim.api.nvim_set_keymap('n', '<leader>zi', '<Cmd>ZkInsertLink<CR>', opts)
 -- Search notes by content
-vim.api.nvim_set_keymap(
-  'n',
-  '<leader>zf',
-  "<Cmd>ZkNotes { sort = { 'modified' }, match = { vim.fn.input('Search: ') } }<CR>",
-  opts
-)
+vim.keymap.set('n', '<leader>zf', function()
+  vim.ui.input({ prompt = 'Search: ' }, function(query)
+    if not query or query == '' then
+      return
+    end
+    require('zk.commands').get('ZkNotes')({ sort = { 'modified' }, match = { query } })
+  end)
+end, { desc = 'Search notes by content' })
 -- Search notes matching visual selection
 vim.api.nvim_set_keymap('v', '<leader>zf', ":'<,'>ZkMatch<CR>", opts)
--- Multi-word AND search — find notes containing ALL given words (space-separated)
-vim.keymap.set('n', '<leader>zF', function()
-  local input = vim.fn.input('AND search (space-separated): ')
-  if input == '' then
-    return
-  end
+local function and_search_notes(input)
   local words = vim.split(input, '%s+', { trimempty = true })
   local lookaheads = {}
   for _, w in ipairs(words) do
@@ -228,9 +226,19 @@ vim.keymap.set('n', '<leader>zF', function()
       end,
     },
   })
+end
+
+-- Multi-word AND search - find notes containing ALL given words (space-separated)
+vim.keymap.set('n', '<leader>zF', function()
+  vim.ui.input({ prompt = 'AND search (space-separated): ' }, function(input)
+    if not input or input == '' then
+      return
+    end
+    and_search_notes(input)
+  end)
 end, { desc = 'Grep notes containing ALL words' })
 
--- Backlinks — who links to this note?
+-- Backlinks - who links to this note?
 vim.api.nvim_set_keymap('n', '<leader>zb', '<Cmd>ZkBacklinks<CR>', opts)
 -- Outgoing links from this note
 vim.api.nvim_set_keymap('n', '<leader>zl', '<Cmd>ZkLinks<CR>', opts)
@@ -369,11 +377,12 @@ local function search_zk_tag(tag_prefix)
 end
 
 local function prompt_search_zk_tag()
-  local tag_fragment = vim.fn.input('Tag fragment: ')
-  if tag_fragment == '' then
-    return
-  end
-  search_zk_tag(tag_fragment)
+  vim.ui.input({ prompt = 'Tag fragment: ' }, function(tag_fragment)
+    if not tag_fragment or tag_fragment == '' then
+      return
+    end
+    search_zk_tag(tag_fragment)
+  end)
 end
 
 vim.keymap.set('n', '<leader>zp', function()
