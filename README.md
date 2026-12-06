@@ -91,6 +91,9 @@ These files contain plugin setup logic only.
 They should not be loaded directly from `init.lua`.
 They are loaded by the owning plugin spec when the plugin itself is loaded.
 
+A plugin whose config covers several features uses a folder instead of one file. `zk/` has
+`init.lua` for the setup, plus `create.lua`, `search.lua`, `status.lua` and `tags.lua`.
+
 ## Language servers and debug adapters
 
 Server settings live in `lua/config/plugins/mason-lspconfig.lua` and use the built-in
