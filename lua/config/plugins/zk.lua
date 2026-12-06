@@ -1,18 +1,12 @@
 require('zk').setup({
-  -- can be "telescope", "fzf" or "select" (`vim.ui.select`)
-  -- it's recommended to use "telescope" or "fzf"
   picker = 'fzf_lua',
 
   lsp = {
-    -- `config` is passed to `vim.lsp.start_client(config)`
     config = {
       cmd = { 'zk', 'lsp' },
       name = 'zk',
-      -- on_attach = ...
-      -- etc, see `:h vim.lsp.start_client()`
     },
 
-    -- automatically attach buffers in a zk notebook that match the given filetypes
     auto_attach = {
       enabled = true,
       filetypes = { 'markdown' },
@@ -63,8 +57,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
     vim.keymap.set('n', '<CR>', follow_note_link, opts)
   end,
 })
-
-local opts = { noremap = true }
 
 local function zk_new_with_prompt(prompt, zk_opts)
   vim.ui.input({ prompt = prompt }, function(title)
@@ -123,12 +115,11 @@ local zettel_templates = {
 vim.keymap.set('n', '<leader>zn', function()
   zk_new_from_picker('Zettel type> ', zettel_templates)
 end, { noremap = true, silent = true, desc = 'New zettel (pick type)' })
--- Create a daily note
-vim.api.nvim_set_keymap(
+vim.keymap.set(
   'n',
   '<leader>zd',
   "<Cmd>ZkNew { dir = 'DailyNotes', template = 'daily.md' }<CR>",
-  opts
+  { desc = 'New daily note' }
 )
 
 -- Work log - pick the shape that fits, then create the note accordingly
@@ -178,15 +169,20 @@ end, { desc = 'New MOC' })
 -- =============================================
 -- Navigation & search
 -- =============================================
--- Outline - navigate markdown headings
-vim.api.nvim_set_keymap('n', '<leader>zO', '<Cmd>FzfLua blines query=^#<CR>', opts)
--- Open notes
-vim.api.nvim_set_keymap('n', '<leader>zo', "<Cmd>ZkNotes { sort = { 'modified' } }<CR>", opts)
--- Open notes by tag
-vim.api.nvim_set_keymap('n', '<leader>zt', '<Cmd>ZkTags<CR>', opts)
--- Insert wiki-link to an existing note
-vim.api.nvim_set_keymap('n', '<leader>zi', '<Cmd>ZkInsertLink<CR>', opts)
--- Search notes by content
+vim.keymap.set(
+  'n',
+  '<leader>zO',
+  '<Cmd>FzfLua blines query=^#<CR>',
+  { desc = 'Outline of markdown headings' }
+)
+vim.keymap.set(
+  'n',
+  '<leader>zo',
+  "<Cmd>ZkNotes { sort = { 'modified' } }<CR>",
+  { desc = 'Open notes by modified' }
+)
+vim.keymap.set('n', '<leader>zt', '<Cmd>ZkTags<CR>', { desc = 'Browse tags' })
+vim.keymap.set('n', '<leader>zi', '<Cmd>ZkInsertLink<CR>', { desc = 'Insert link to a note' })
 vim.keymap.set('n', '<leader>zf', function()
   vim.ui.input({ prompt = 'Search: ' }, function(query)
     if not query or query == '' then
@@ -195,8 +191,13 @@ vim.keymap.set('n', '<leader>zf', function()
     require('zk.commands').get('ZkNotes')({ sort = { 'modified' }, match = { query } })
   end)
 end, { desc = 'Search notes by content' })
--- Search notes matching visual selection
-vim.api.nvim_set_keymap('v', '<leader>zf', ":'<,'>ZkMatch<CR>", opts)
+vim.keymap.set(
+  'v',
+  '<leader>zf',
+  ":'<,'>ZkMatch<CR>",
+  { desc = 'Search notes matching the selection' }
+)
+
 -- The words are matched literally, so each one is escaped for the regex flavour it lands in.
 local function and_search_notes(input)
   local words = vim.split(input, '%s+', { trimempty = true })
@@ -230,7 +231,6 @@ local function and_search_notes(input)
   })
 end
 
--- Multi-word AND search - find notes containing ALL given words (space-separated)
 vim.keymap.set('n', '<leader>zF', function()
   vim.ui.input({ prompt = 'AND search (space-separated): ' }, function(input)
     if not input or input == '' then
@@ -240,10 +240,8 @@ vim.keymap.set('n', '<leader>zF', function()
   end)
 end, { desc = 'Grep notes containing ALL words' })
 
--- Backlinks - who links to this note?
-vim.api.nvim_set_keymap('n', '<leader>zb', '<Cmd>ZkBacklinks<CR>', opts)
--- Outgoing links from this note
-vim.api.nvim_set_keymap('n', '<leader>zl', '<Cmd>ZkLinks<CR>', opts)
+vim.keymap.set('n', '<leader>zb', '<Cmd>ZkBacklinks<CR>', { desc = 'Notes linking to this note' })
+vim.keymap.set('n', '<leader>zl', '<Cmd>ZkLinks<CR>', { desc = 'Notes this note links to' })
 
 -- =============================================
 -- Maturity (status)
