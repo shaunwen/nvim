@@ -209,8 +209,8 @@ local function and_search_notes(input)
     table.insert(preview_words, '-e ' .. vim.fn.shellescape(word))
     table.insert(vim_words, vim.fn.escape(word, [[\]]))
   end
-  local rg_cmd = 'rg -lP --multiline ' .. vim.fn.shellescape('(?s)' .. table.concat(lookaheads))
-  local vim_pattern = [[\V]] .. table.concat(vim_words, [[\|]])
+  local rg_cmd = 'rg -lPi --multiline ' .. vim.fn.shellescape('(?s)' .. table.concat(lookaheads))
+  local vim_pattern = [[\V\c]] .. table.concat(vim_words, [[\|]])
   require('fzf-lua').fzf_exec(rg_cmd, {
     prompt = 'AND> ',
     previewer = false,
