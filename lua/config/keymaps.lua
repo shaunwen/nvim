@@ -137,11 +137,9 @@ vim.api.nvim_create_user_command('IO', function()
 end, { desc = 'Open the current note in Obsidian' })
 keymap.set('n', '<Leader>io', '<cmd>IO<CR>', { noremap = true })
 
-vim.api.nvim_create_user_command(
-  'BufOnly',
-  "execute '%bdelete|edit#|bdelete#'",
-  { desc = 'close all buffers except current one' }
-)
+vim.api.nvim_create_user_command('BufOnly', function()
+  Snacks.bufdelete.other()
+end, { desc = 'close all buffers except current one' })
 
 if vim.g.neovide then
   vim.g.neovide_input_use_logo = 1
@@ -162,7 +160,12 @@ if vim.g.neovide then
   end)
 end
 
-keymap.set('n', '<Leader>bd', '<cmd>bd!<CR>')
+keymap.set('n', '<Leader>bd', function()
+  Snacks.bufdelete()
+end, { desc = 'Delete buffer' })
+keymap.set('n', '<Leader>bo', function()
+  Snacks.bufdelete.other()
+end, { desc = 'Delete other buffers' })
 
 vim.keymap.set('n', '<leader>yp', function()
   local path = vim.fn.expand('%:p')
