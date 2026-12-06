@@ -197,19 +197,23 @@ vim.keymap.set('n', '<leader>zf', function()
 end, { desc = 'Search notes by content' })
 -- Search notes matching visual selection
 vim.api.nvim_set_keymap('v', '<leader>zf', ":'<,'>ZkMatch<CR>", opts)
+-- The words are matched literally, so each one is escaped for the regex flavour it lands in.
 local function and_search_notes(input)
   local words = vim.split(input, '%s+', { trimempty = true })
   local lookaheads = {}
-  for _, w in ipairs(words) do
-    table.insert(lookaheads, '(?=.*' .. w .. ')')
+  local preview_words = {}
+  local vim_words = {}
+  for _, word in ipairs(words) do
+    table.insert(lookaheads, '(?=.*' .. word:gsub('%p', '\\%0') .. ')')
+    table.insert(preview_words, '-e ' .. vim.fn.shellescape(word))
+    table.insert(vim_words, vim.fn.escape(word, [[\]]))
   end
-  local pattern = '(?s)' .. table.concat(lookaheads)
-  local rg_cmd = 'rg -lP --multiline ' .. vim.fn.shellescape(pattern)
-  local highlight_pattern = table.concat(words, '|')
+  local rg_cmd = 'rg -lP --multiline ' .. vim.fn.shellescape('(?s)' .. table.concat(lookaheads))
+  local vim_pattern = [[\V]] .. table.concat(vim_words, [[\|]])
   require('fzf-lua').fzf_exec(rg_cmd, {
     prompt = 'AND> ',
     previewer = false,
-    preview = 'rg --color=always -in ' .. vim.fn.shellescape(highlight_pattern) .. ' {1}',
+    preview = 'rg --color=always -inF ' .. table.concat(preview_words, ' ') .. ' {1}',
     actions = {
       ['default'] = function(selected)
         if not selected or #selected == 0 then
@@ -217,8 +221,6 @@ local function and_search_notes(input)
         end
         local file = selected[1]
         vim.cmd('edit ' .. vim.fn.fnameescape(file))
-        -- Use \v (very magic) so | means OR in Vim regex
-        local vim_pattern = [[\v]] .. highlight_pattern
         vim.schedule(function()
           vim.fn.cursor(1, 1)
           vim.fn.search(vim_pattern, 'cW')
