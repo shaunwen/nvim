@@ -1,7 +1,6 @@
 -- Sync clipboard between OS and Neovim.
 vim.o.clipboard = 'unnamedplus'
 
-vim.opt.termguicolors = true
 vim.o.guifont = 'JetBrainsMono Nerd Font:h16'
 vim.o.mouse = 'a'
 vim.o.number = true
