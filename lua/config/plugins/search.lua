@@ -130,28 +130,67 @@ function M.fzf_files_by_modified_time_desc()
   fzf.fzf_exec(entries, opts)
 end
 
-function M.lspmark_create_or_edit_comment()
-  local bookmarks = require('lspmark.bookmarks')
-  local signs = vim.fn.sign_getplaced(vim.api.nvim_get_current_buf(), { group = 'lspmark' })
+local function lspmark_sign_id_at_cursor(bufnr)
   local line = vim.api.nvim_win_get_cursor(0)[1]
-  local has_bookmark = false
-
-  for _, placed in ipairs(signs) do
+  for _, placed in ipairs(vim.fn.sign_getplaced(bufnr, { group = 'lspmark' })) do
     for _, sign in ipairs(placed.signs) do
       if sign.lnum == line then
-        has_bookmark = true
-        break
+        return sign.id
       end
     end
-    if has_bookmark then
-      break
+  end
+end
+
+local function lspmark_find_mark(bufnr, sign_id)
+  local bookmarks = require('lspmark.bookmarks')
+  local file = require('lspmark.utils').standarize_path(vim.api.nvim_buf_get_name(bufnr))
+  for kind, by_symbol in pairs(bookmarks.bookmarks[file] or {}) do
+    local mark_lists = { by_symbol }
+    if kind ~= bookmarks.plain_magic then
+      mark_lists = {}
+      for _, by_offset in pairs(by_symbol) do
+        vim.list_extend(mark_lists, vim.tbl_values(by_offset))
+      end
+    end
+    for _, marks in ipairs(mark_lists) do
+      for _, mark in ipairs(marks) do
+        if mark.id == sign_id then
+          return mark
+        end
+      end
     end
   end
+end
 
-  if not has_bookmark then
-    bookmarks.toggle_bookmark()
+function M.lspmark_create_or_edit_comment()
+  local bookmarks = require('lspmark.bookmarks')
+  local bufnr = vim.api.nvim_get_current_buf()
+
+  if not lspmark_sign_id_at_cursor(bufnr) then
+    bookmarks.toggle_bookmark({ with_comment = true })
+    return
   end
-  bookmarks.modify_comment()
+
+  if vim.bo[bufnr].modified then
+    bookmarks.lsp_calibrate_bookmarks(bufnr, false, bookmarks.bookmark_file)
+  end
+  local sign_id = lspmark_sign_id_at_cursor(bufnr)
+  local mark = sign_id and lspmark_find_mark(bufnr, sign_id)
+  if not mark then
+    vim.notify('Cannot find the bookmark under the cursor', vim.log.levels.WARN)
+    return
+  end
+
+  -- lspmark's modify_comment saves before an async prompt (snacks.input) has answered.
+  vim.ui.input({ prompt = 'Bookmark comment: ', default = mark.comment }, function(input)
+    local current = input and lspmark_find_mark(bufnr, sign_id)
+    if not current then
+      return
+    end
+    current.comment = input
+    bookmarks.save_bookmarks()
+    bookmarks.display_bookmarks(bufnr)
+  end)
 end
 
 local function lspmark_entries()
