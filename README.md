@@ -71,7 +71,7 @@ Each spec is responsible for:
 Grouped files currently include:
 
 - `ui.lua`: colorscheme, statusline, indent guides, icons, UI helpers
-- `search.lua`: Telescope, `fzf-lua`, bookmarks, Flash, project switching
+- `search.lua`: `fzf-lua`, bookmarks, Flash, project switching
 - `lsp.lua`: LSP, Mason, LazyDev, Lspsaga
 - `completion.lua`: Blink, LuaSnip
 - `coding.lua`: Treesitter, Autopairs, Refactoring, Conform, Dadbod
@@ -113,13 +113,12 @@ JavaScript and TypeScript debugging needs the adapter from Mason:
 ## Current navigation model
 
 - File browsing: `mini.files`
-- Search and picker workflows: Telescope and `fzf-lua`
+- Search and picker workflows: `fzf-lua`
 - `nvim-tree` is intentionally removed
 
 The intent is:
 
-- use Telescope for broad search and navigation
-- use `fzf-lua` for fast fuzzy workflows already baked into this setup
+- use `fzf-lua` for search, pickers and navigation
 - use `mini.files` for directory and file browsing
 
 ## Snacks

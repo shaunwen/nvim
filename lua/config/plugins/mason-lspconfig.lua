@@ -6,15 +6,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end
 
     nmap(',,t', vim.lsp.buf.format, 'Format with LSP')
-    nmap('<leader>gr', function()
-      require('telescope.builtin').lsp_references()
-    end, 'Goto references')
-    nmap('<leader>ds', function()
-      require('telescope.builtin').lsp_document_symbols()
-    end, 'Document symbols')
-    nmap('<leader>ws', function()
-      require('telescope.builtin').lsp_dynamic_workspace_symbols()
-    end, 'Workspace symbols')
   end,
 })
 
