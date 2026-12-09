@@ -33,8 +33,46 @@ table.insert(require('snacks.image.terminal').envs(), 1, {
   placeholders = true,
 })
 
+local indent_colors = {
+  SnacksIndentRed = '#E06C75',
+  SnacksIndentYellow = '#E5C07B',
+  SnacksIndentBlue = '#61AFEF',
+  SnacksIndentOrange = '#D19A66',
+  SnacksIndentGreen = '#98C379',
+  SnacksIndentViolet = '#C678DD',
+  SnacksIndentCyan = '#56B6C2',
+}
+
+local function set_indent_highlights()
+  for group, fg in pairs(indent_colors) do
+    vim.api.nvim_set_hl(0, group, { fg = fg })
+  end
+end
+
+set_indent_highlights()
+vim.api.nvim_create_autocmd('ColorScheme', {
+  group = vim.api.nvim_create_augroup('SnacksIndentColors', { clear = true }),
+  callback = set_indent_highlights,
+})
+
 require('snacks').setup({
   bigfile = { enabled = true },
+  indent = {
+    indent = {
+      char = '┊',
+      hl = {
+        'SnacksIndentRed',
+        'SnacksIndentYellow',
+        'SnacksIndentBlue',
+        'SnacksIndentOrange',
+        'SnacksIndentGreen',
+        'SnacksIndentViolet',
+        'SnacksIndentCyan',
+      },
+    },
+    scope = { char = '┊' },
+    animate = { enabled = false },
+  },
   image = {
     enabled = true,
     formats = image_formats,

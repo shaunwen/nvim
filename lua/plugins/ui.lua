@@ -20,14 +20,6 @@ return {
     end,
   },
   {
-    'lukas-reineke/indent-blankline.nvim',
-    event = { 'BufReadPre', 'BufNewFile' },
-    main = 'ibl',
-    config = function()
-      require('config.plugins.indent-blankline')
-    end,
-  },
-  {
     'folke/which-key.nvim',
     event = 'VeryLazy',
     opts = {
