@@ -154,6 +154,119 @@ function M.lspmark_create_or_edit_comment()
   bookmarks.modify_comment()
 end
 
+local function lspmark_entries()
+  local bookmarks = require('lspmark.bookmarks')
+  local symbol_kinds = vim.lsp.protocol.SymbolKind
+  local entries, marks_by_entry = {}, {}
+
+  local function add(file, kind, kind_label, symbol, offset, lnum, col, mark)
+    local entry = string.format(
+      '%s:%d:%d: %s | %s | %s%s',
+      vim.fn.fnamemodify(file, ':.'),
+      lnum,
+      math.max(col, 0) + 1,
+      kind_label,
+      symbol,
+      vim.trim(mark.text or ''),
+      mark.comment ~= '' and ('  # ' .. mark.comment) or ''
+    )
+    table.insert(entries, entry)
+    marks_by_entry[entry] =
+      { file = file, kind = kind, symbol = symbol, offset = offset, id = mark.id }
+  end
+
+  for file, kinds in pairs(bookmarks.bookmarks) do
+    for kind, by_symbol in pairs(kinds) do
+      if kind == bookmarks.plain_magic then
+        for _, mark in ipairs(by_symbol) do
+          add(file, kind, kind, '-', nil, mark.line, mark.col, mark)
+        end
+      else
+        local kind_label = symbol_kinds[tonumber(kind)] or 'Unknown'
+        for symbol, by_offset in pairs(by_symbol) do
+          for offset, marks in pairs(by_offset) do
+            for _, mark in ipairs(marks) do
+              add(
+                file,
+                kind,
+                kind_label,
+                symbol,
+                offset,
+                mark.range[1] + tonumber(offset) + 1,
+                mark.range[3],
+                mark
+              )
+            end
+          end
+        end
+      end
+    end
+  end
+
+  table.sort(entries)
+  return entries, marks_by_entry
+end
+
+local function lspmark_delete(target)
+  local bookmarks = require('lspmark.bookmarks')
+  local utils = require('lspmark.utils')
+  local kinds = bookmarks.bookmarks[target.file] or {}
+  local marks = kinds[target.kind]
+  if marks and target.kind ~= bookmarks.plain_magic then
+    marks = (marks[target.symbol] or {})[tostring(target.offset)]
+  end
+
+  for index, mark in ipairs(marks or {}) do
+    if mark.id == target.id then
+      table.remove(marks, index)
+      utils.clear_empty_tables(bookmarks.bookmarks)
+      bookmarks.save_bookmarks()
+      for _, bufnr in ipairs(utils.get_buffers_for_file(target.file)) do
+        bookmarks.display_bookmarks(bufnr)
+      end
+      return true
+    end
+  end
+  return false
+end
+
+function M.lspmark_list_bookmarks()
+  local fzf = require('fzf-lua')
+  local bookmarks = require('lspmark.bookmarks')
+  local bufnr = vim.api.nvim_get_current_buf()
+  if vim.bo[bufnr].modified then
+    bookmarks.lsp_calibrate_bookmarks(bufnr, false, bookmarks.bookmark_file)
+  end
+
+  local marks_by_entry = {}
+  local function contents(fzf_cb)
+    local entries
+    entries, marks_by_entry = lspmark_entries()
+    for _, entry in ipairs(entries) do
+      fzf_cb(entry)
+    end
+    fzf_cb()
+  end
+
+  fzf.fzf_exec(contents, {
+    prompt = 'Bookmarks> ',
+    header = '  enter: jump  ctrl-x: delete',
+    previewer = 'builtin',
+    fzf_opts = { ['--no-multi'] = true },
+    actions = vim.tbl_extend('force', fzf.defaults.actions.files, {
+      ['ctrl-x'] = {
+        fn = function(selected)
+          local target = selected[1] and marks_by_entry[selected[1]]
+          if not target or not lspmark_delete(target) then
+            vim.notify('Cannot find the selected bookmark', vim.log.levels.WARN)
+          end
+        end,
+        reload = true,
+      },
+    }),
+  })
+end
+
 function M.switch_git_worktree()
   local fzf = require('fzf-lua')
   local result = vim.system({ 'git', 'worktree', 'list', '--porcelain' }, { text = true }):wait()

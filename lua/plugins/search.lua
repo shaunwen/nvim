@@ -192,7 +192,7 @@ return {
   {
     'tristone13th/lspmark.nvim',
     event = { 'BufReadPre', 'BufNewFile' },
-    dependencies = { 'nvim-telescope/telescope.nvim' },
+    dependencies = { 'ibhagwan/fzf-lua' },
     keys = {
       {
         '<leader>mm',
@@ -215,7 +215,7 @@ return {
       },
       {
         '<leader>ml',
-        '<cmd>Telescope lspmark<CR>',
+        helpers.lspmark_list_bookmarks,
         desc = 'List bookmarks',
       },
     },
