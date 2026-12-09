@@ -242,8 +242,6 @@ lives in `lua/config/plugins/plantuml-previewer.lua`.
 the diagram. This requires a PlantUML version supporting that option (the local
 Homebrew version does). Keep the launcher executable.
 
-The existing Markdown preview remains available with `<Leader>pv`.
-
 ## Profiling
 
 Useful commands:

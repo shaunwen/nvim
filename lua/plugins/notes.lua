@@ -1,17 +1,5 @@
 return {
   {
-    'iamcco/markdown-preview.nvim',
-    cmd = { 'MarkdownPreviewToggle', 'MarkdownPreview', 'MarkdownPreviewStop' },
-    ft = { 'markdown' },
-    build = 'cd app && npm install',
-    init = function()
-      vim.g.mkdp_filetypes = { 'markdown' }
-    end,
-    keys = {
-      { '<Leader>pv', '<cmd>MarkdownPreview<CR>', desc = 'Markdown preview' },
-    },
-  },
-  {
     'bullets-vim/bullets.vim',
     ft = { 'markdown' },
   },
