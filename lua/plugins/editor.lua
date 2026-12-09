@@ -8,7 +8,21 @@ local function open_current_file()
 end
 
 return {
-  { 'tpope/vim-surround', lazy = false },
+  {
+    'nvim-mini/mini.surround',
+    version = '*',
+    event = 'VeryLazy',
+    opts = {
+      mappings = {
+        add = '<Leader>sa',
+        delete = '<Leader>sd',
+        replace = '<Leader>sr',
+        find = '<Leader>sf',
+        find_left = '<Leader>sF',
+        highlight = '<Leader>sh',
+      },
+    },
+  },
   {
     'mg979/vim-visual-multi',
     branch = 'master',
