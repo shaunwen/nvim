@@ -242,6 +242,20 @@ lives in `lua/config/plugins/plantuml-previewer.lua`.
 the diagram. This requires a PlantUML version supporting that option (the local
 Homebrew version does). Keep the launcher executable.
 
+## Markdown preview
+
+`<Leader>mv` opens the current note in [Vivify](https://github.com/jannis-baum/vivify), which
+updates as you type and follows wiki links. Vivify renders Mermaid itself. For PlantUML, the key
+first starts a local `plantuml -picoweb` server on `127.0.0.1:18080`
+(`lua/config/plugins/plantuml-server.lua`), and a script in the Vivify config swaps every code
+block that starts with `@start` for an SVG from that server. Rendering stays on this machine.
+Neovim stops the server on exit if it started it.
+
+The Vivify side (stylesheet and script) lives in the `vivify` package of the
+[dotfiles](https://github.com/shaunwen/dotfiles) repo. Blocks without an `@start` line stay as
+code, and `!include` paths resolve against the server, not the note's folder; use `<Leader>pp`
+for those.
+
 ## Profiling
 
 Useful commands:

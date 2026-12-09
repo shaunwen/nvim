@@ -7,7 +7,14 @@ return {
     'jannis-baum/vivify.vim',
     cmd = { 'Vivify' },
     keys = {
-      { '<Leader>mv', '<cmd>Vivify<CR>', desc = 'Vivify preview' },
+      {
+        '<Leader>mv',
+        function()
+          require('config.plugins.plantuml-server').ensure_running()
+          vim.cmd('Vivify')
+        end,
+        desc = 'Vivify preview',
+      },
     },
   },
   {
