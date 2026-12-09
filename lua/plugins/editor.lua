@@ -24,15 +24,11 @@ return {
     },
   },
   {
-    'mg979/vim-visual-multi',
-    branch = 'master',
-    lazy = false,
-    init = function()
-      -- Shift-Left/Right stay on window resizing (config/keymaps.lua).
-      vim.g.VM_maps = {
-        ['Select h'] = '',
-        ['Select l'] = '',
-      }
+    'jake-stewart/multicursor.nvim',
+    branch = '1.0',
+    event = 'VeryLazy',
+    config = function()
+      require('config.plugins.multicursor')
     end,
   },
   {
