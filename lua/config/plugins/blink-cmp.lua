@@ -17,6 +17,13 @@ require('blink.cmp').setup({
   },
   cmdline = {
     keymap = { preset = 'cmdline' },
+    completion = {
+      menu = {
+        draw = {
+          columns = { { 'kind_icon' }, { 'label', 'label_description', gap = 1 } },
+        },
+      },
+    },
   },
   snippets = {
     preset = 'luasnip',
