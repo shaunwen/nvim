@@ -20,6 +20,9 @@ require('blink.cmp').setup({
   },
   snippets = {
     preset = 'luasnip',
+    active = function(filter)
+      return require('luasnip').locally_jumpable(filter and filter.direction or 1)
+    end,
   },
   completion = {
     documentation = {

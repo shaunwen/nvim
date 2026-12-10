@@ -2,7 +2,6 @@ local ls = require('luasnip')
 local types = require('luasnip.util.types')
 
 ls.setup({
-  history = true, --keep around last snippet local to jump back
   updateevents = 'TextChanged,TextChangedI', --update changes as you type
   enable_autosnippets = true,
   ext_opts = {
@@ -28,7 +27,7 @@ vim.cmd([[command! LuaSnipEdit :lua require("luasnip.loaders.from_lua").edit_sni
 -- An expr mapping, because blink.cmp falls back to this one and only runs expr mappings
 -- synchronously; the buffer edit itself has to happen in the returned <Cmd>.
 vim.keymap.set({ 'i', 's' }, '<Tab>', function()
-  if ls.expand_or_jumpable() then
+  if ls.expand_or_locally_jumpable() then
     return '<Cmd>lua require("luasnip").expand_or_jump()<CR>'
   end
   return '<Tab>'
@@ -39,10 +38,11 @@ end, {
 })
 
 vim.keymap.set({ 'i', 's' }, '<S-Tab>', function()
-  if ls.jumpable(-1) then
-    ls.jump(-1)
+  if ls.locally_jumpable(-1) then
+    return '<Cmd>lua require("luasnip").jump(-1)<CR>'
   end
-end, { silent = true, desc = 'Jump to previous snippet placeholder' })
+  return '<C-d>'
+end, { expr = true, silent = true, desc = 'Jump to previous snippet placeholder, or dedent' })
 
 vim.keymap.set('i', '<C-l>', function()
   if ls.choice_active() then
