@@ -128,6 +128,21 @@ vim.api.nvim_create_user_command('IO', function()
     vim.notify('IO: this file is not inside an Obsidian vault', vim.log.levels.WARN)
     return
   end
+  local registry = vim.fn.expand('~/Library/Application Support/obsidian/obsidian.json')
+  local ok, config = pcall(function()
+    return vim.json.decode(table.concat(vim.fn.readfile(registry), '\n'))
+  end)
+  local registered = ok
+    and vim.iter(vim.tbl_values(config.vaults or {})):any(function(v)
+      return v.path == vault
+    end)
+  if not registered then
+    vim.notify(
+      'IO: Obsidian does not know the vault ' .. vault .. '. Open it once in Obsidian with "Open folder as vault".',
+      vim.log.levels.WARN
+    )
+    return
+  end
   local file = vim.fn.expand('%:p:r'):sub(#vault + 2)
   local uri = 'obsidian://open?vault='
     .. vim.uri_encode(vim.fs.basename(vault))
