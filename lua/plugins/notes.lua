@@ -21,6 +21,25 @@ return {
     'MeanderingProgrammer/render-markdown.nvim',
     ft = { 'markdown' },
     dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
+    keys = {
+      {
+        '<Leader>X',
+        function()
+          require('config.plugins.markdown-checkbox').cycle_cursor()
+        end,
+        ft = 'markdown',
+        desc = 'Cycle task state [ ] [-] [~] [x]',
+      },
+      {
+        '<Leader>X',
+        function()
+          require('config.plugins.markdown-checkbox').cycle_selection()
+        end,
+        mode = 'x',
+        ft = 'markdown',
+        desc = 'Cycle task state of selected lines',
+      },
+    },
     config = function()
       require('config.plugins.render-markdown')
     end,
