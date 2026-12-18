@@ -27,8 +27,7 @@ keymap.set('v', '<Leader><Leader>d', '"_d')
 
 keymap.set('n', '<Leader><Leader>u', '<cmd>packadd nvim.undotree | Undotree<CR>')
 
-keymap.set({ 'n', 'v' }, '<Leader>y', [["+y]])
-keymap.set('n', '<Leader>Y', [["+Y]])
+keymap.set('v', '<Leader>y', [["+y]])
 
 keymap.set('v', 'gj', ":m '>+1<CR>gv=gv")
 keymap.set('v', 'gk', ":m '<-2<CR>gv=gv")
