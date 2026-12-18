@@ -55,7 +55,7 @@ end, { noremap = true, silent = true, desc = 'New zettel (pick type)' })
 vim.keymap.set(
   'n',
   '<leader>zd',
-  "<Cmd>ZkNew { dir = 'DailyNotes', template = 'daily.md' }<CR>",
+  "<Cmd>ZkNew { dir = 'daily-notes', template = 'daily.md' }<CR>",
   { desc = 'New daily note' }
 )
 
