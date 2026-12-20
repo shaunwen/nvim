@@ -4,11 +4,29 @@ vim.keymap.set(
   '<Cmd>FzfLua blines query=^#<CR>',
   { desc = 'Outline of markdown headings' }
 )
+-- zk's own `modified` sort is file mtime, which a git pull resets.
+local function open_notes_by_recency()
+  require('zk.api').list(nil, { select = { 'title', 'path', 'absPath' } }, function(err, notes)
+    if err then
+      vim.notify('zk list failed: ' .. tostring(err), vim.log.levels.ERROR)
+      return
+    end
+    require('config.plugins.search').sort_by_recency(notes, function(note)
+      return note.absPath
+    end, notes[1] and vim.fs.dirname(notes[1].absPath))
+    require('zk.ui').pick_notes(notes, { title = 'Zk Notes' }, function(selected)
+      for _, note in ipairs(selected) do
+        vim.cmd.edit(vim.fn.fnameescape(note.absPath))
+      end
+    end)
+  end)
+end
+
 vim.keymap.set(
   'n',
   '<leader>zo',
-  "<Cmd>ZkNotes { sort = { 'modified' } }<CR>",
-  { desc = 'Open notes by modified' }
+  open_notes_by_recency,
+  { desc = 'Open notes by last commit/modified' }
 )
 vim.keymap.set('n', '<leader>zt', '<Cmd>ZkTags<CR>', { desc = 'Browse tags' })
 vim.keymap.set('n', '<leader>zi', '<Cmd>ZkInsertLink<CR>', { desc = 'Insert link to a note' })

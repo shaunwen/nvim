@@ -6,128 +6,84 @@ function M.existing_dirs(paths)
   end, paths)
 end
 
+-- Sorts `items` newest first, in place; `path_of(item)` gives its absolute
+-- path (default: the item itself). mtime is unreliable in a git repo, as a
+-- pull, checkout or clone stamps every file it writes, so files without local
+-- changes use their last commit date. Changed and untracked files, and files
+-- outside a repo, use mtime.
+function M.sort_by_recency(items, path_of, dir)
+  path_of = path_of or function(item)
+    return item
+  end
+  local function git(...)
+    return vim.system({ 'git', '-c', 'core.quotePath=false', ... }, { cwd = dir, text = true })
+  end
+  -- Started together so they run in parallel.
+  local root = git('rev-parse', '--show-toplevel')
+  local status = git('status', '--porcelain', '-z', '--no-renames', '--untracked-files=all')
+  local log = git('log', '-n', '2000', '--format=@%ct', '--name-only')
+  root, status, log = root:wait(), status:wait(), log:wait()
+
+  local dirty = {}
+  for entry in (status.stdout or ''):gmatch('[^%z]+') do
+    dirty[entry:sub(4)] = true
+  end
+
+  -- Newest commits first, so the first date seen for a path is its last
+  -- commit. A clean file older than the 2000 commits read gets the oldest.
+  local dates, oldest = {}, nil
+  for line in (log.stdout or ''):gmatch('[^\n]+') do
+    local date = line:match('^@(%d+)$')
+    if date then
+      oldest = tonumber(date)
+    elseif not dates[line] then
+      dates[line] = oldest
+    end
+  end
+
+  local prefix = root.code == 0 and vim.trim(root.stdout) .. '/'
+  local keys = {}
+  for _, item in ipairs(items) do
+    local path = path_of(item)
+    local stat = vim.uv.fs_stat(path)
+    local mtime = stat and stat.mtime.sec or 0
+    local rel = prefix and vim.startswith(path, prefix) and path:sub(#prefix + 1)
+    local committed = rel and not dirty[rel] and (dates[rel] or math.min(mtime, oldest or mtime))
+    -- Files from the same commit keep their mtime order, then path order.
+    keys[item] = { committed or mtime, mtime, path }
+  end
+  table.sort(items, function(a, b)
+    local ka, kb = keys[a], keys[b]
+    for i = 1, 2 do
+      if ka[i] ~= kb[i] then
+        return ka[i] > kb[i]
+      end
+    end
+    return ka[3] < kb[3]
+  end)
+end
+
 function M.fzf_files_by_modified_time_desc()
   local fzf = require('fzf-lua')
-  local config = require('fzf-lua.config')
-  local make_entry = require('fzf-lua.make_entry')
   local result = vim
-    .system({
-      'fd',
-      '-0',
-      '-t',
-      'f',
-      '--absolute-path',
-      '--exclude',
-      '.git',
-      '--exclude',
-      '.jj',
-      '.',
-    }, { text = false })
+    .system({ 'fd', '-0', '-t', 'f', '--absolute-path', '-E', '.git', '-E', '.jj', '.' })
     :wait()
-
   if result.code ~= 0 then
     vim.notify('fd failed: ' .. (result.stderr or 'unknown error'), vim.log.levels.ERROR)
     return
   end
 
-  local files = {}
-  for _, path in ipairs(vim.split(result.stdout or '', '\0', { plain = true, trimempty = true })) do
-    local stat = vim.uv.fs_stat(path)
-    if stat and stat.type == 'file' then
-      table.insert(files, {
-        path = path,
-        mtime = stat.mtime.sec,
-      })
-    end
-  end
+  local files = vim.split(result.stdout, '\0', { plain = true, trimempty = true })
+  M.sort_by_recency(files)
 
-  -- A dominant mtime second means the tree was bulk-copied without
-  -- timestamps; mtime is then useless for recency. Never triggers on healthy
-  -- trees (e.g. macOS), where mtimes are real edit times.
-  local counts = {}
-  local stamp, stamp_count = nil, 0
-  for _, f in ipairs(files) do
-    counts[f.mtime] = (counts[f.mtime] or 0) + 1
-  end
-  for mtime, count in pairs(counts) do
-    if count > stamp_count then
-      stamp, stamp_count = mtime, count
-    end
-  end
-  local copied = stamp_count >= 8 and stamp_count >= #files * 0.8
-
-  -- Last commit date per path, newest commits first. Bounded to 2000
-  -- commits; older files fall back to mtime.
-  local git_dates = {}
-  if copied then
-    local git_root = vim.system({ 'git', 'rev-parse', '--show-toplevel' }, { text = true }):wait()
-    if git_root.code == 0 and git_root.stdout and git_root.stdout ~= '' then
-      local root = vim.fs.normalize(vim.trim(git_root.stdout))
-      local log = vim
-        .system(
-          { 'git', 'log', '-n', '2000', '--pretty=format:%ct', '--name-only', '-z' },
-          { text = false }
-        )
-        :wait()
-      if log.code == 0 then
-        local date
-        -- git emits "<ct>\n<name>\0...": split NUL tokens, then the "\n"
-        -- between each date and its first filename.
-        for _, token in ipairs(vim.split(log.stdout or '', '\0', { plain = true })) do
-          for _, line in ipairs(vim.split(token, '\n', { plain = true })) do
-            if line:match('^%d+$') then
-              date = tonumber(line)
-            elseif date and line ~= '' and not git_dates[line] then
-              git_dates[line] = date
-            end
-          end
-        end
-      end
-      -- fd paths are absolute; git names are repo-relative.
-      local function git_mtime_for(path)
-        local direct = git_dates[path]
-        if direct then
-          return direct
-        end
-        if vim.startswith(path, root .. '/') then
-          return git_dates[path:sub(#root + 2)]
-        end
-        return nil
-      end
-      for _, f in ipairs(files) do
-        f.git_mtime = git_mtime_for(f.path)
-      end
-    end
-  end
-
-  table.sort(files, function(a, b)
-    local function recency(f)
-      if not copied then
-        return f.mtime
-      end
-      -- Post-copy edits use real mtime; the rest use last commit date.
-      if f.mtime > stamp + 3600 then
-        return f.mtime
-      end
-      return f.git_mtime or f.mtime
-    end
-    local ra = recency(a)
-    local rb = recency(b)
-    if ra == rb then
-      return a.path < b.path
-    end
-    return ra > rb
-  end)
-
-  local opts = config.normalize_opts({
-    prompt = 'RecentFiles> ',
-  }, 'files')
-
-  local entries = vim.tbl_map(function(entry)
-    return make_entry.file(entry.path, opts)
-  end, files)
-
-  fzf.fzf_exec(entries, opts)
+  local opts = require('fzf-lua.config').normalize_opts({ prompt = 'RecentFiles> ' }, 'files')
+  local make_entry = require('fzf-lua.make_entry')
+  fzf.fzf_exec(
+    vim.tbl_map(function(path)
+      return make_entry.file(path, opts)
+    end, files),
+    opts
+  )
 end
 
 local function lspmark_sign_id_at_cursor(bufnr)
