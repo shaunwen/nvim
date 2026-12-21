@@ -149,25 +149,34 @@ function M.lspmark_create_or_edit_comment()
   end)
 end
 
+local LSPMARK_COMMENT_MAX_WIDTH = 48
+
+local function lspmark_single_line(text)
+  return vim.trim((text or ''):gsub('%s+', ' '))
+end
+
 local function lspmark_entries()
   local bookmarks = require('lspmark.bookmarks')
   local symbol_kinds = vim.lsp.protocol.SymbolKind
-  local entries, marks_by_entry = {}, {}
+  local rows = {}
 
   local function add(file, kind, kind_label, symbol, offset, lnum, col, mark)
-    local entry = string.format(
-      '%s:%d:%d: %s | %s | %s%s',
-      vim.fn.fnamemodify(file, ':.'),
-      lnum,
-      math.max(col, 0) + 1,
-      kind_label,
-      symbol,
-      vim.trim(mark.text or ''),
-      mark.comment ~= '' and ('  # ' .. mark.comment) or ''
-    )
-    table.insert(entries, entry)
-    marks_by_entry[entry] =
-      { file = file, kind = kind, symbol = symbol, offset = offset, id = mark.id }
+    local relative_file = vim.fn.fnamemodify(file, ':.')
+    table.insert(rows, {
+      file = relative_file,
+      lnum = lnum,
+      location = string.format(
+        '%s:%d:%d: %s | %s | %s',
+        relative_file,
+        lnum,
+        math.max(col, 0) + 1,
+        kind_label,
+        symbol,
+        lspmark_single_line(mark.text)
+      ),
+      comment = lspmark_single_line(mark.comment),
+      target = { file = file, kind = kind, symbol = symbol, offset = offset, id = mark.id },
+    })
   end
 
   for file, kinds in pairs(bookmarks.bookmarks) do
@@ -198,7 +207,26 @@ local function lspmark_entries()
     end
   end
 
-  table.sort(entries)
+  table.sort(rows, function(a, b)
+    if a.file ~= b.file then
+      return a.file < b.file
+    end
+    return a.lnum < b.lnum
+  end)
+
+  local comment_width = 0
+  for _, row in ipairs(rows) do
+    comment_width = math.max(comment_width, vim.fn.strdisplaywidth(row.comment))
+  end
+  comment_width = math.min(comment_width, LSPMARK_COMMENT_MAX_WIDTH)
+
+  local entries, marks_by_entry = {}, {}
+  for _, row in ipairs(rows) do
+    local padding = math.max(comment_width - vim.fn.strdisplaywidth(row.comment), 0)
+    local entry = row.location .. '\t' .. row.comment .. string.rep(' ', padding)
+    table.insert(entries, entry)
+    marks_by_entry[entry] = row.target
+  end
   return entries, marks_by_entry
 end
 
@@ -247,7 +275,11 @@ function M.lspmark_list_bookmarks()
     prompt = 'Bookmarks> ',
     header = '  enter: jump  ctrl-x: delete',
     previewer = 'builtin',
-    fzf_opts = { ['--no-multi'] = true },
+    fzf_opts = {
+      ['--no-multi'] = true,
+      ['--delimiter'] = '\t',
+      ['--with-nth'] = '{2} │ {1}',
+    },
     actions = vim.tbl_extend('force', fzf.defaults.actions.files, {
       ['ctrl-x'] = {
         fn = function(selected)
