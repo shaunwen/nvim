@@ -87,6 +87,18 @@ require('snacks').setup({
   notifier = { enabled = true },
 })
 
+-- Snacks hides an image when its buffer leaves the window but never shows it
+-- again. fzf-lua reuses preview buffers, so going back to an image was blank.
+-- Inline images are skipped: Snacks hides and shows those itself.
+local placement = require('snacks.image.placement')
+local update_placement = placement.update
+function placement:update()
+  if self.hidden and not self.opts.inline and self:ready() and #self:wins() > 0 then
+    self.hidden = false
+  end
+  return update_placement(self)
+end
+
 -- Ask the terminal for its name early and without blocking, so the answer is
 -- already cached when a lazy-loaded fzf-lua picks its image previewer.
 vim.api.nvim_create_autocmd('UIEnter', {
