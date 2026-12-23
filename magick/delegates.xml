@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Homebrew's imagemagick is built without librsvg or fontconfig, so its own SVG
+  renderer finds no fonts and fails on any SVG with text. Render with
+  rsvg-convert (brew: librsvg) instead. The zoom matches the 192 density that
+  Snacks passes for vector images (2 x 96 dpi).
+-->
+<delegatemap>
+  <delegate decode="svg:decode" stealth="True" command="&apos;rsvg-convert&apos; &apos;%s&apos; &apos;--output=%s&apos; &apos;--zoom=2&apos;"/>
+</delegatemap>

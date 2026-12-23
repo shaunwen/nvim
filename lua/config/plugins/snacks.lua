@@ -33,6 +33,12 @@ table.insert(require('snacks.image.terminal').envs(), 1, {
   placeholders = true,
 })
 
+-- Homebrew's ImageMagick cannot render SVG text, so magick/delegates.xml hands
+-- SVGs to rsvg-convert. ImageMagick still loads its default delegates as well.
+if vim.fn.executable('rsvg-convert') == 1 and not vim.env.MAGICK_CONFIGURE_PATH then
+  vim.env.MAGICK_CONFIGURE_PATH = vim.fn.stdpath('config') .. '/magick'
+end
+
 local indent_colors = {
   SnacksIndentRed = '#E06C75',
   SnacksIndentYellow = '#E5C07B',

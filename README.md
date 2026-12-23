@@ -9,6 +9,34 @@ Personal Neovim setup built around `lazy.nvim` with plugin specs grouped by doma
 - Keep plugin-specific keymaps and lazy-loading triggers close to the plugin spec.
 - Make the config easy to extend without growing one large `plugins.lua`.
 
+## Requirements
+
+### Image previews
+
+Install these before previewing images in `fzf-lua` or notes. Neovim starts without them, but
+previews fail with `Image Conversion Failed`:
+
+```sh
+brew install imagemagick librsvg
+```
+
+| Package | Needed for |
+| --- | --- |
+| `imagemagick` | reading image sizes, and converting JPG, WebP, GIF and other formats to PNG |
+| `librsvg` | SVG files; Homebrew's `imagemagick` cannot render SVG text on its own |
+| `ghostscript` (optional) | PDF previews |
+| `ffmpeg` (optional) | video previews |
+| `chafa` (optional) | text-art previews in terminals that cannot show real images |
+
+Real images need a terminal with Kitty graphics support: Kitty, Ghostty, WezTerm, or Rio 0.5.27
+or later. Restart Neovim after installing, because Snacks remembers which commands were missing.
+
+`magick/delegates.xml` tells ImageMagick to render SVGs with `rsvg-convert` from `librsvg`.
+`lua/config/plugins/snacks.lua` points `MAGICK_CONFIGURE_PATH` at that folder.
+
+PlantUML and Markdown previews have their own requirements; see
+[PlantUML preview](#plantuml-preview) and [Markdown preview](#markdown-preview).
+
 ## Structure
 
 ```text
@@ -33,6 +61,8 @@ Personal Neovim setup built around `lazy.nvim` with plugin specs grouped by doma
 |       |-- terminal.lua
 |       |-- ui.lua
 |       `-- lang
+|-- magick
+|   `-- delegates.xml
 `-- snippets
     |-- all.lua
     |-- go.lua
@@ -129,7 +159,7 @@ registered before the first file is read. Enabled modules:
 | Module | What it does |
 | --- | --- |
 | `bigfile` | files over 1.5 MB, or with an average line length over 1000, open without treesitter and language servers |
-| `image` | image, video and PDF previews |
+| `image` | image, video and PDF previews; see [Requirements](#image-previews) |
 | `input` | floating prompt for `vim.ui.input` |
 | `notifier` | `vim.notify` popups, with the history on `<leader>N` |
 | `rename` | renaming or moving a file in `mini.files` asks the language server to update imports |
