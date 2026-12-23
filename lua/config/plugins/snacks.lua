@@ -81,6 +81,16 @@ require('snacks').setup({
   notifier = { enabled = true },
 })
 
+-- Ask the terminal for its name early and without blocking, so the answer is
+-- already cached when a lazy-loaded fzf-lua picks its image previewer.
+vim.api.nvim_create_autocmd('UIEnter', {
+  group = vim.api.nvim_create_augroup('SnacksImageDetect', { clear = true }),
+  once = true,
+  callback = function()
+    require('snacks.image.terminal').detect(function() end)
+  end,
+})
+
 vim.api.nvim_create_autocmd('User', {
   group = vim.api.nvim_create_augroup('SnacksRenameMiniFiles', { clear = true }),
   pattern = { 'MiniFilesActionRename', 'MiniFilesActionMove' },

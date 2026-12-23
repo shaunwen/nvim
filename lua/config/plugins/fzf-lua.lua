@@ -1,23 +1,13 @@
--- TERM_PROGRAM names the launching app, which is not the terminal on the other
--- end of the pty under a multiplexer. Snacks queries the terminal itself.
-local ok, supported = pcall(function()
-  return Snacks.image.supports_terminal()
-end)
-local kitty = ok and supported
+local image_extensions = {
+  ['png'] = { 'chafa', '--size=80x40', '--format=symbols', '{file}' },
+  ['jpg'] = { 'chafa', '--size=80x40', '--format=symbols', '{file}' },
+  ['jpeg'] = { 'chafa', '--size=80x40', '--format=symbols', '{file}' },
+  ['gif'] = { 'chafa', '--size=80x40', '--animate=false', '{file}' },
+  ['webp'] = { 'chafa', '--size=80x40', '--format=symbols', '{file}' },
+  ['svg'] = { 'chafa', '--size=80x40', '{file}' },
+}
 
-local image_extensions = nil
-if not kitty then
-  image_extensions = {
-    ['png'] = { 'chafa', '--size=80x40', '--format=symbols', '{file}' },
-    ['jpg'] = { 'chafa', '--size=80x40', '--format=symbols', '{file}' },
-    ['jpeg'] = { 'chafa', '--size=80x40', '--format=symbols', '{file}' },
-    ['gif'] = { 'chafa', '--size=80x40', '--animate=false', '{file}' },
-    ['webp'] = { 'chafa', '--size=80x40', '--format=symbols', '{file}' },
-    ['svg'] = { 'chafa', '--size=80x40', '{file}' },
-  }
-end
-
-require('fzf-lua').setup {
+local opts = {
   winopts = {
     preview = {
       delay = 100,
@@ -99,14 +89,32 @@ require('fzf-lua').setup {
     ['fg+'] = { 'fg', 'Normal' },
     ['bg+'] = { 'bg', 'Visual' },
   },
-  previewers = {
-    builtin = {
-      -- External image commands run before snacks.image, so only enable them outside Kitty-compatible terminals.
-      extensions = image_extensions,
-      snacks_image = {
-        enabled = kitty,
-        render_inline = kitty,
+}
+
+local function setup(kitty)
+  require('fzf-lua').setup(vim.tbl_extend('error', opts, {
+    previewers = {
+      builtin = {
+        -- External image commands run before snacks.image, so only enable them outside Kitty-compatible terminals.
+        extensions = not kitty and image_extensions or nil,
+        snacks_image = {
+          enabled = kitty,
+          render_inline = kitty,
+        },
       },
     },
-  },
-}
+  }))
+end
+
+-- TERM_PROGRAM names the launching app, which is not the terminal on the other
+-- end of the pty under a multiplexer, so Snacks queries the terminal itself.
+-- Query asynchronously: a terminal that never replies (Claude Code's hosted
+-- editor) would otherwise block startup for the full 1s timeout.
+setup(false)
+pcall(function()
+  require('snacks.image.terminal').detect(function()
+    if Snacks.image.supports_terminal() then
+      setup(true)
+    end
+  end)
+end)
